@@ -1,14 +1,16 @@
-import { RANKS, rankTierColor } from './data.js';
+import { rankTierColor } from './data.js';
+import { useApp } from './hooks.js';
 
-export const Icon = ({ name, size = 18, stroke = 1.8 }) => {
-  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: stroke, strokeLinecap: "round", strokeLinejoin: "round" };
+export const Icon = ({ name, size = 18, stroke = 2.2 }) => {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: stroke, strokeLinecap: "square", strokeLinejoin: "miter" };
   const paths = {
     home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></>,
     compass: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 9h18M8 3v4M16 3v4" /></>,
     users: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5" /><circle cx="17" cy="9" r="2.5" /><path d="M15 20c0-2.5 2-4 4-4s2 0 2 0" /></>,
     user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-7 8-7s8 3 8 7" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>,
+    settings: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></>,
+    board: <><path d="M3 5h18v14H3zM12 5v14M7 5v14M17 5v14M7 12h10" /></>,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
     bell: <><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></>,
     chevronRight: <path d="m9 6 6 6-6 6" />,
@@ -40,7 +42,9 @@ export const Icon = ({ name, size = 18, stroke = 1.8 }) => {
 };
 
 export const RankBadge = ({ rank, size }) => {
-  const r = RANKS.find(r => r.v === rank);
+  const { ranks } = useApp();
+  if (!rank) return null;
+  const r = ranks.find(r => r.v === rank);
   const tier = r?.tier || 1;
   return (
     <span className="rank-badge" style={size === "sm" ? { padding: "2px 8px", fontSize: 11 } : {}}>
@@ -60,8 +64,8 @@ export const Avatar = ({ name, src, size = "" }) => {
   );
 };
 
-export const Switch = ({ on, onChange }) => (
-  <button className="switch" data-on={on} onClick={() => onChange(!on)} aria-pressed={on} />
+export const Switch = ({ on, onChange, label, disabled }) => (
+  <button className="switch" data-on={on} onClick={() => onChange(!on)} aria-pressed={on} aria-label={label} disabled={disabled} />
 );
 
 export const Segmented = ({ value, onChange, options }) => (
@@ -74,9 +78,40 @@ export const Segmented = ({ value, onChange, options }) => (
   </div>
 );
 
-export const Placeholder = ({ label }) => (
-  <div className="img-placeholder">{label}</div>
+export const BrandMark = () => (
+  <svg className="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+    <circle cx="14" cy="14" r="12" fill="var(--accent)" />
+    <path d="M5 6c5 4 5 12 0 16M23 6c-5 4-5 12 0 16" fill="none" stroke="var(--slab)" strokeWidth="2.5" />
+  </svg>
 );
+
+export const CourtLines = () => (
+  <svg className="court-lines" viewBox="0 0 300 220" aria-hidden="true">
+    <path d="M3 3h294v214H3zM90 3v214M210 3v214M90 110h120" />
+  </svg>
+);
+
+// Draws one of the venue's own courts: its surface colour, and hills outside or lamps inside.
+export const CourtArt = ({ venue }) => {
+  const court = venue?.courtList[venue.courtList.length - 1];
+  const surface = (court?.surface || "blue").split(" ")[0].toLowerCase();
+  return (
+    <div className="court-art">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path className="wall" d="M0 0h320v200H0z" />
+        {court?.type === "Outdoor"
+          ? <path className="hill" d="M0 92 60 52l44 26 58-44 70 50 38-22 50 30v40H0z" />
+          : <path className="lamp" d="M58 22h54v7H58zM133 22h54v7h-54zM208 22h54v7h-54z" />}
+        <path className="glass" d="M70 58h180v52H70zM70 58 6 34v136l64-60zM250 58l64-24v136l-64-60z" />
+        <path className="frame" d="M70 58h180v52H70zM115 58v52M160 58v52M205 58v52M70 58 6 34M250 58l64-24M38 46v94M282 46v94" />
+        <path className={`turf ${surface}`} d="M70 110h180l74 90H-4z" />
+        <path className="paint" d="M61 121h198M160 121v66M18 187h284" />
+        <path className="net" d="M39 128h242v22H39z" />
+        <path className="tape" d="M39 128h242" />
+      </svg>
+    </div>
+  );
+};
 
 export const Modal = ({ open, onClose, children, large }) => {
   if (!open) return null;
@@ -86,5 +121,42 @@ export const Modal = ({ open, onClose, children, large }) => {
         {children}
       </div>
     </div>
+  );
+};
+
+export const FormError = ({ children }) => (children ? <div className="form-error" role="alert">{children}</div> : null);
+
+export const FriendPicker = ({ open, onClose, candidates, selected, onToggle, max, footer }) => {
+  const { playerById } = useApp();
+  return (
+    <Modal open={open} onClose={onClose}>
+      <div className="modal-header">
+        <h2>Invite friends</h2>
+        <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
+      </div>
+      <div className="modal-body">
+        {candidates.length === 0 && <div className="text-dim">No one left to invite. You can add more players on the Friends page.</div>}
+        <div className="stack gap-8">
+          {candidates.map(id => {
+            const p = playerById(id);
+            const on = selected.includes(id);
+            return (
+              <div key={id} className="card card-pad-sm row gap-12" style={{ alignItems: "center" }}>
+                <Avatar name={p.name} src={p.avatarUrl} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 500, fontSize: 14 }}>{p.name}</div>
+                  <div className="text-dim" style={{ fontSize: 12 }}>@{p.nick}</div>
+                </div>
+                <RankBadge rank={p.rank} />
+                <button className={"btn btn-sm " + (on ? "btn-ghost" : "btn-outline")} onClick={() => onToggle(id)} disabled={!on && selected.length >= max}>
+                  {on ? <><Icon name="check" size={14} /> Added</> : <><Icon name="plus" size={14} /> Invite</>}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="modal-footer">{footer}</div>
+    </Modal>
   );
 };

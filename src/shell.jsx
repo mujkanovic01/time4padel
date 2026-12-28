@@ -1,4 +1,5 @@
-import { Icon, Avatar } from './components.jsx';
+import { useApp } from './hooks.js';
+import { Icon, Avatar, BrandMark } from './components.jsx';
 
 const NavItem = ({ icon, label, active, onClick }) => (
   <div className="nav-item" data-active={active} onClick={onClick}>
@@ -7,17 +8,19 @@ const NavItem = ({ icon, label, active, onClick }) => (
   </div>
 );
 
-export const Sidebar = ({ current, setCurrent, profile, onLogout, open, setOpen }) => (
+export const Sidebar = ({ current, setCurrent, onLogout, open, setOpen }) => {
+  const { profile } = useApp();
+  return (
   <aside className="app-sidebar" data-open={open}>
     <div className="brand">
-      <div className="brand-mark">T</div>
+      <BrandMark />
       <div>Time4Padel</div>
     </div>
 
     <div className="nav-group-label">Play</div>
     <NavItem icon="home" label="Home" active={current === "home"} onClick={() => { setCurrent("home"); setOpen(false); }} />
     <NavItem icon="compass" label="Venues" active={current === "venues"} onClick={() => { setCurrent("venues"); setOpen(false); }} />
-    <NavItem icon="users" label="Match board" active={current === "board"} onClick={() => { setCurrent("board"); setOpen(false); }} />
+    <NavItem icon="board" label="Match board" active={current === "board"} onClick={() => { setCurrent("board"); setOpen(false); }} />
     <NavItem icon="calendar" label="My matches" active={current === "matches"} onClick={() => { setCurrent("matches"); setOpen(false); }} />
 
     <div className="nav-group-label">You</div>
@@ -38,7 +41,8 @@ export const Sidebar = ({ current, setCurrent, profile, onLogout, open, setOpen 
       <button className="icon-btn" onClick={onLogout} title="Sign out"><Icon name="logout" size={16} /></button>
     </div>
   </aside>
-);
+  );
+};
 
 export const Header = ({ onReserve, onOpenNav }) => (
   <header className="app-header">
@@ -47,12 +51,11 @@ export const Header = ({ onReserve, onOpenNav }) => (
     </button>
     <div className="search-bar">
       <Icon name="search" size={16} />
-      <input placeholder="Search venues, players, matches…" />
-      <span className="tiny" style={{ border: "1px solid var(--line)", padding: "2px 6px", borderRadius: 4, letterSpacing: 0 }}>⌘K</span>
+      <input placeholder="Search venues, players, matches" />
     </div>
     <div className="header-actions">
-      <button className="btn btn-ghost btn-sm" onClick={onReserve}>
-        <Icon name="plus" size={14} /> New reservation
+      <button className="btn btn-ghost btn-sm" onClick={onReserve} aria-label="New reservation">
+        <Icon name="plus" size={14} /> <span className="btn-label">New reservation</span>
       </button>
       <button className="icon-btn outlined"><Icon name="bell" size={16} /></button>
     </div>
