@@ -42,6 +42,8 @@ if ! grep -rqF "$API_URL" dist/; then
 fi
 
 aws s3 sync dist/ "s3://$BUCKET" --delete
+# Browsers must check for a new index.html on every visit.
+aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control no-cache
 aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*"
 
 echo "Done — $PUBLIC_URL"
