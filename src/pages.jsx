@@ -125,7 +125,7 @@ export const MatchBoardPage = ({ onOpenMatch }) => {
 
 export const MatchDetail = ({ matchId, onBack }) => {
   const {
-    venueById, playerById, myId, friends, matches, myMatches,
+    venueById, playerById, myId, profile, friends, matches, myMatches,
     joinMatch, leaveMatch, leaveReservation, cancelReservation, invite,
   } = useApp();
   const action = useAction();
@@ -151,6 +151,8 @@ export const MatchDetail = ({ matchId, onBack }) => {
   const iAmHost = match.host === myId;
   const iAmIn = match.players.includes(myId);
   const spotsLeft = 4 - players.length;
+  const rankFits = !match.minRank
+    || (compareRanks(profile.rank, match.minRank) >= 0 && compareRanks(profile.rank, match.maxRank) <= 0);
   const leave = async () => {
     const isPrivate = match.visibility === "private";
     const left = await action.run(() => (isPrivate ? leaveReservation : leaveMatch)(match.id));
@@ -228,6 +230,10 @@ export const MatchDetail = ({ matchId, onBack }) => {
               <div className="stack gap-10">
                 <div className="text-dim" style={{ fontSize: 13, textAlign: "center" }}>You're in this match.</div>
                 <button className="btn btn-outline btn-block" disabled={action.busy} onClick={leave}>Leave match</button>
+              </div>
+            ) : spotsLeft > 0 && !rankFits ? (
+              <div className="text-dim" style={{ fontSize: 13, textAlign: "center" }}>
+                This match is for ranks {match.minRank} to {match.maxRank}. Your rank is {profile.rank}.
               </div>
             ) : spotsLeft > 0 ? (
               <button className="btn btn-primary btn-lg btn-block" disabled={action.busy} onClick={() => action.run(() => joinMatch(match.id))}>Join match</button>
